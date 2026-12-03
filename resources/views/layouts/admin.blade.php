@@ -16,7 +16,7 @@
     {{-- Sidebar --}}
     <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-emerald-800 text-white flex flex-col shrink-0 min-h-screen overflow-y-auto -translate-x-full transition-transform duration-300 lg:translate-x-0 lg:relative lg:z-auto">
         <div class="h-14 flex items-center justify-between px-4 border-b border-emerald-700">
-            <a href="/dashboard" id="sidebar-brand" class="truncate text-lg font-bold" title="{{ $nombreNegocio }}">{{ $nombreNegocio }}</a>
+            <a href="{{ $inicioPanel }}" id="sidebar-brand" class="truncate text-lg font-bold" title="{{ $nombreNegocio }}">{{ $nombreNegocio }}</a>
             <button id="sidebar-close" class="lg:hidden text-emerald-100 hover:text-white p-1" aria-label="Cerrar menú">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>

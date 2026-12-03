@@ -8,6 +8,7 @@ use App\Models\ConfiguracionSistema;
 use App\Models\HeaderText;
 use App\Models\Producto;
 use App\Models\Proveedor;
+use App\Support\InicioPanel;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -55,6 +56,10 @@ class AppServiceProvider extends ServiceProvider
                 $view->with('nombreNegocio', ConfiguracionSistema::nombreNegocio());
             }
         );
+
+        View::composer('layouts.admin', function ($view) {
+            $view->with('inicioPanel', InicioPanel::para(Auth::guard('web')->user()));
+        });
     }
 
     /**

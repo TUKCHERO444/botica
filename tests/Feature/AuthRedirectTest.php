@@ -112,6 +112,47 @@ class AuthRedirectTest extends TestCase
         $this->get(route('admin.dashboard'))->assertOk();
     }
 
+    public function test_vendedor_es_redirigido_del_dashboard_a_su_modulo(): void
+    {
+        $vendedor = $this->usuarioConRol('Vendedor', ['email' => 'vendedor-dash@example.com']);
+
+        $this->actingAs($vendedor)
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('admin.ventas.index'));
+
+        $this->get(route('admin.ventas.index'))->assertOk();
+    }
+
+    public function test_ruta_vieja_dashboard_lleva_al_modulo_permitido(): void
+    {
+        $vendedor = $this->usuarioConRol('Vendedor', ['email' => 'vendedor-vieja@example.com']);
+
+        $this->actingAs($vendedor)
+            ->get('/dashboard')
+            ->assertRedirect(route('admin.ventas.index'));
+    }
+
+    public function test_marca_del_sidebar_apunta_al_modulo_permitido(): void
+    {
+        $vendedor = $this->usuarioConRol('Vendedor', ['email' => 'vendedor-marca@example.com']);
+
+        $this->actingAs($vendedor)
+            ->get(route('admin.ventas.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('admin.ventas.index').'" id="sidebar-brand"', false);
+    }
+
+    public function test_pagina_403_ofrece_salidas(): void
+    {
+        $vendedor = $this->usuarioConRol('Vendedor', ['email' => 'vendedor-403@example.com']);
+
+        $this->actingAs($vendedor)
+            ->get(route('admin.usuarios.index'))
+            ->assertForbidden()
+            ->assertSee('Ir a mi panel')
+            ->assertSee('Cerrar sesión');
+    }
+
     public function test_se_puede_cambiar_de_cuenta_con_una_sesion_activa(): void
     {
         $vendedor = $this->usuarioConRol('Vendedor', ['email' => 'vendedor-activo@example.com']);

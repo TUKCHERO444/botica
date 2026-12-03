@@ -9,6 +9,7 @@ use App\Http\Controllers\Public\ProductoCatalogoController;
 use App\Http\Controllers\Public\RegistroController;
 use App\Http\Controllers\Public\SesionController;
 use App\Models\Promocion;
+use App\Support\InicioPanel;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -60,7 +61,12 @@ Route::middleware('auth:clientes')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::redirect('/dashboard', '/admin/dashboard');
+
+    // La ruta vieja /dashboard debe llevar al primer módulo permitido, no
+    // siempre al dashboard (los roles sin ese permiso recibían un 403).
+    Route::get('/dashboard', function () {
+        return redirect()->to(InicioPanel::para(auth()->user()));
+    });
 });
 
 require __DIR__.'/admin.php';

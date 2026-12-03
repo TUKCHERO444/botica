@@ -1,6 +1,6 @@
 # Panel Administrativo — SPA + AJAX
 
-> **Última actualización:** 18/11/2026
+> **Última actualización:** 03/12/2026
 > **Implementación vigente:** Blade + Vanilla JS + Axios. No hay framework SPA (React/Vue/Inertia) ni router de Laravel distinto al descrito aquí.
 
 ---
@@ -39,6 +39,13 @@ estado               [data-toggle-status]
 - Al final carga `@vite('resources/js/admin/sidebar.js')`.
 
 El sidebar usa `[data-panel="/admin/..."]` para la navegación SPA. Algunos enlaces están envueltos en `@can(...)` para ocultarse según permisos; aun así, la autorización real está en el middleware de cada ruta.
+
+### 2.1. Destino según permisos y errores 403
+
+- El destino tras el login y el de la marca del sidebar (`#sidebar-brand`) lo calcula `App\Support\InicioPanel`: primer permiso permitido en el orden `dashboard → ventas → atenciones → caja → ...`. Los roles sin `dashboard` (p. ej. Vendedor) nunca son enviados a `/admin/dashboard`.
+- La ruta histórica `/dashboard` redirige a ese mismo destino, no fija a `/admin/dashboard`.
+- Si un usuario abre `/admin/dashboard` sin el permiso `dashboard`, el handler de excepciones lo redirige a su módulo con un aviso, en lugar de mostrar un 403.
+- Cualquier otro 403 usa `resources/views/errors/403.blade.php`, que muestra el usuario/rol y ofrece **Ir a mi panel** y **Cerrar sesión**.
 
 ---
 
