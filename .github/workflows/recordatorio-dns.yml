@@ -1,0 +1,60 @@
+name: Recordatorio DNS del cliente
+
+# Seguimiento del incidente del 06/12/2026: el dominio estuvo suspendido por la
+# verificacion ICANN y algunos ISP (Telefonica) mantienen la cache vieja hasta
+# 48 horas. Este workflow abre un issue de seguimiento el 09/12/2026.
+on:
+  schedule:
+    - cron: '0 14 9 12 *'   # 9 de diciembre a las 09:00 America/Lima (14:00 UTC)
+  workflow_dispatch:          # permite lanzarlo a mano desde la pestana Actions
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  recordar:
+    name: Abrir aviso de seguimiento
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Crear issue (solo en 2026)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%Y)" != "2026" ]; then
+            echo "Fuera de 2026: no se crea el aviso."
+            exit 0
+          fi
+
+          cat > /tmp/aviso.md <<'EOF'
+          ## Seguimiento del incidente de DNS (06/12/2026)
+
+          El dominio estuvo suspendido por la verificacion ICANN y ya fue restaurado.
+          Algunos ISP (Telefonica) pueden mantener la cache vieja hasta 48 horas.
+
+          ### Comprobar en el equipo del cliente
+          - [ ] `https://bonifarmachiclayo.com/up` devuelve `OK`.
+          - [ ] El cliente entra por `https://bonifarmachiclayo.com` (no por el enlace temporal).
+          - [ ] Funciona con WiFi y con datos moviles.
+          - [ ] Se actualizo el acceso directo / marcador al dominio oficial.
+          - [ ] `https://109-123-241-250.nip.io` sigue disponible como respaldo.
+
+          ### Si aun no resuelve
+          1. Cambiar el DNS del router a `1.1.1.1` y `8.8.8.8`.
+          2. O en Chrome: Configuracion -> Privacidad -> DNS seguro -> Cloudflare.
+          3. Mientras tanto, usar `https://109-123-241-250.nip.io`.
+
+          ### Mensaje para el cliente
+          > Hola, el sistema ya esta disponible nuevamente en **https://bonifarmachiclayo.com**.
+          > Por favor ingresa con ese enlace y elimina el enlace temporal. Si no carga,
+          > avisanos y lo revisamos.
+
+          Cerrar este issue cuando el cliente confirme que entra por el dominio oficial.
+          EOF
+
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "Recordatorio: confirmar el DNS del ISP del cliente" \
+            --body-file /tmp/aviso.md
